@@ -1,3 +1,3 @@
 fn main() {
-    println!("Hello, world!");
+    println!("Is hackatime owrking i wonder");
 }
