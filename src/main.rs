@@ -4,20 +4,10 @@ fn main() {
     let mut available: u32 = 0;
     for line in contents.lines() {
         if line.starts_with("MemTotal:") {
-            total = line
-                .split_whitespace()
-                .nth(1)
-                .unwrap()
-                .parse::<u32>()
-                .unwrap();
+            total = get_value(line)
         }
         if line.starts_with("MemAvailable:") {
-            available = line
-                .split_whitespace()
-                .nth(1)
-                .unwrap()
-                .parse::<u32>()
-                .unwrap();
+            available = get_value(line)
         }
     }
 
@@ -30,4 +20,12 @@ fn kb_to_gb(kb: u32) -> f64 {
     let mut gb = kb as f64 / 1024.0;
     gb = gb / 1024.0;
     gb
+}
+
+fn get_value(line: &str) -> u32 {
+    line.split_whitespace()
+        .nth(1)
+        .unwrap()
+        .parse::<u32>()
+        .unwrap()
 }
