@@ -4,10 +4,10 @@ fn main() {
     let mut available: u32 = 0;
     for line in contents.lines() {
         if line.starts_with("MemTotal:") {
-            total = get_value(line)
+            total = get_value(line);
         }
         if line.starts_with("MemAvailable:") {
-            available = get_value(line)
+            available = get_value(line);
         }
     }
 
