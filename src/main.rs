@@ -1,18 +1,18 @@
 fn main() {
-    let contents = std::fs::read_to_string("/proc/meminfo").expect("file not loaded");
-    let mut total: u32 = 0;
-    let mut available: u32 = 0;
-    for line in contents.lines() {
+    let contents_meminfo = std::fs::read_to_string("/proc/meminfo").expect("file not loaded");
+    let mut total_meminfo: u32 = 0;
+    let mut available_meminfo: u32 = 0;
+    for line in contents_meminfo.lines() {
         if line.starts_with("MemTotal:") {
-            total = get_value(line);
+            total_meminfo = get_value(line);
         }
         if line.starts_with("MemAvailable:") {
-            available = get_value(line);
+            available_meminfo = get_value(line);
         }
     }
 
-    let used_gb = kb_to_gb(total - available);
-    let total_gb = kb_to_gb(total);
+    let used_gb = kb_to_gb(total_meminfo - available_meminfo);
+    let total_gb = kb_to_gb(total_meminfo);
     let used_percentage = used_gb / total_gb * 100.0;
 
     let percentage_status = percantage_status(used_percentage);
