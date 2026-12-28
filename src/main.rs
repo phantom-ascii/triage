@@ -13,11 +13,11 @@ fn main() {
 
     let used_gb = kb_to_gb(total - available);
     let total_gb = kb_to_gb(total);
-    let used_percantage = used_gb / total_gb * 100.0;
+    let used_percentage = used_gb / total_gb * 100.0;
 
-    let percantage_status = percantage_status(used_percantage);
+    let percentage_status = percantage_status(used_percentage);
     println!(
-        "Percantage Status: {percantage_status} - Percantage: {used_percantage :.1}% - Used: {used_gb :.1}GB/{total_gb :.1}GB"
+        "Percantage Status: {percentage_status} - Percentage: {used_percentage:.1}% - Used: {used_gb :.1}GB/{total_gb :.1}GB"
     );
 }
 
