@@ -13,7 +13,12 @@ fn main() {
 
     let used_gb = kb_to_gb(total - available);
     let total_gb = kb_to_gb(total);
-    println!("Used {:.1}GB/{:.1}GB", used_gb, total_gb);
+    let used_percantage = used_gb / total_gb * 100.0;
+
+    let percantage_status = percantage_status(used_percantage);
+    println!(
+        "Percantage Status: {percantage_status} - Percantage: {used_percantage :.1}% - Used: {used_gb :.1}GB/{total_gb :.1}GB"
+    );
 }
 
 fn kb_to_gb(kb: u32) -> f64 {
@@ -28,4 +33,14 @@ fn get_value(line: &str) -> u32 {
         .unwrap()
         .parse::<u32>()
         .unwrap()
+}
+
+fn percantage_status(percantage: f64) -> &'static str {
+    if percantage >= 90.0 {
+        return "CRITICAL";
+    } else if percantage >= 70.0 {
+        return "WARNING";
+    } else {
+        return "OK";
+    }
 }
