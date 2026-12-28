@@ -37,10 +37,10 @@ fn get_value(line: &str) -> u32 {
 
 fn percantage_status(percantage: f64) -> &'static str {
     if percantage >= 90.0 {
-        return "CRITICAL";
+        "CRITICAL"
     } else if percantage >= 70.0 {
-        return "WARNING";
+        "WARNING"
     } else {
-        return "OK";
+        "OK"
     }
 }
