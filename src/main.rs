@@ -1,3 +1,64 @@
+use sysinfo::System;
+
+enum Status {
+    Ok,
+    Warn,
+    Fail,
+}
+
+struct Check {
+    status: Status,
+    name: String,
+    message: String,
+}
+
+fn check_memory() -> Check {
+    let mut sys = System::new_all().expect("failed");
+    sys.refresh_memory();
+
+    let mem_total_raw: u64 = sys.total_memory();
+    let mem_avaialable_raw: u64 = sys.available_memory();
+    let mem_used_raw: u64 = (mem_total_raw - mem_avaialable_raw).max(0);
+
+    let mem_total: f64 = b_to_gb(mem_total_raw);
+    // let mem_available: f64 = b_to_gb(mem_avaialable_raw);
+    let mem_used: f64 = b_to_gb(mem_used_raw);
+
+    let mem_percent: f64 = mem_used / mem_total * 100.0;
+    let status = if mem_percent >= 80.0 {
+        Status::Warn
+    } else {
+        Status::Ok
+    };
+    let message: String =
+        format!("{mem_used :.1}GiB / {mem_total :.1}GiB (used {mem_percent :.1}%)");
+    Check {
+        status,
+        name: ("MEMORY ").to_string(),
+        message: (message),
+    }
+}
+
+fn main() {
+    //mem
+    let mem = check_memory();
+    let mem_label = match mem.status {
+        Status::Ok => "OK",
+        Status::Warn => "WARN",
+        Status::Fail => "FAIL",
+    };
+    println!("[{}] {}- {}", mem_label, mem.name, mem.message);
+
+    //cpu is next i want to show the core count and 1ms. so yeee
+}
+
+fn b_to_gb(kb: u64) -> f64 {
+    let mut gb = kb as f64 / 1024.0;
+    gb = gb / 1024.0 / 1024.0;
+    gb
+}
+
+/*
 fn main() {
     //mem
     let mem_info = std::fs::read_to_string("/proc/meminfo").expect("file not found");
@@ -52,3 +113,5 @@ fn get_value(line: &str) -> u32 {
         .parse::<u32>()
         .unwrap()
 }
+
+*/
