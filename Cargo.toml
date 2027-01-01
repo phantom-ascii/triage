@@ -1,7 +1,7 @@
 [package]
 name = "triage"
 version = "0.1.0"
-edition = "2026"
+edition = "2021"
 description = "A rust written CLI tool that shows you cpu, gpu, memory and disk statistics in a nice simplistic format with exit codes and a summary"
 license = "MIT"
 repository = "https://github.com/phantom-ascii/triage"
