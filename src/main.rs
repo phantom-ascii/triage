@@ -89,7 +89,10 @@ fn check_gpu() -> Check {
 fn check_disk() -> Check {
     let (disk_status, disk_message) = match Disks::new_with_refreshed_list() {
         Err(_) => (Status::Fail, "disk not found".to_string()),
-        Ok(disks) => match disks.iter().next() {
+        Ok(disks) => match disks
+            .iter()
+            .find(|d| d.mount_point() == std::path::Path::new("/"))
+        {
             None => (Status::Fail, "disk not found".to_string()),
             Some(disk) => {
                 let total_raw = disk.total_space();
@@ -116,6 +119,17 @@ fn check_disk() -> Check {
 }
 
 fn main() {
+    println!("\x1b[96m");
+    println!(
+        r"
+    _____     _
+   |_   _| __(_) __ _  __ _  ___
+     | || '__| |/ _` |/ _` |/ _ \
+     | || |  | | (_| | (_| |  __/
+     |_||_|  |_|\__,_|\__, |\___|
+                      |___/"
+    );
+    println!("\x1b[0m");
     let checks = vec![check_cpu(), check_gpu(), check_memory(), check_disk()];
     let mut oks = 0;
     let mut warns = 0;
@@ -123,11 +137,11 @@ fn main() {
 
     for check in &checks {
         let label = match check.status {
-            Status::Ok => "OK",
-            Status::Warn => "WARN",
-            Status::Fail => "FAIL",
+            Status::Ok => "\x1b[32mOK\x1b[0m",
+            Status::Warn => "\x1b[33mWARN\x1b[0m",
+            Status::Fail => "\x1b[31mFAIL\x1b[0m",
         };
-        println!("[{}] {}- {}\n", label, check.name, check.message);
+        println!("\n[{}] {}- {}", label, check.name, check.message);
         match check.status {
             Status::Ok => oks += 1,
             Status::Warn => warns += 1,
@@ -135,7 +149,9 @@ fn main() {
         }
     }
 
-    println!("summary: {fails} fail, {warns} warn, {oks} ok\n");
+    println!(
+        "\nSummary: \x1b[31m{fails} Fail\x1b[0m, \x1b[33m{warns} Warn\x1b[0m, \x1b[32m{oks} Ok\x1b[0m\n"
+    );
     let code = if fails > 0 {
         2
     } else if warns > 0 {
@@ -143,7 +159,8 @@ fn main() {
     } else {
         0
     };
-    println!("exit code:{code :.0}")
+    println!("Exit code:{code :.0}");
+    std::process::exit(code);
 }
 /*
     //mem
