@@ -1,6 +1,6 @@
 use std::thread::available_parallelism;
 
-use sysinfo::{Gpu, Gpus, System};
+use sysinfo::{Disks, Gpu, Gpus, System};
 
 enum Status {
     Ok,
@@ -86,11 +86,37 @@ fn check_gpu() -> Check {
     }
 }
 
-fn check_disk() -> Check {}
+fn check_disk() -> Check {
+    let (disk_status, disk_message) = match Disks::new_with_refreshed_list() {
+        Err(_) => (Status::Fail, "disk not found".to_string()),
+        Ok(disks) => match disks.iter().next() {
+            None => (Status::Fail, "disk not found".to_string()),
+            Some(disk) => {
+                let total_raw = disk.total_space();
+                let used_raw = total_raw - disk.available_space();
+                let total = b_to_gb(total_raw);
+                let used = b_to_gb(used_raw);
+                let percent = used / total * 100.0;
+                let status = if percent >= 80.0 {
+                    Status::Warn
+                } else {
+                    Status::Ok
+                };
+                let mut message: String =
+                    format!("{used :.1} / {total :.1} Gib used ({percent :.1}%)");
+                (status, message)
+            }
+        },
+    };
+
+    Check {
+        status: disk_status,
+        name: ("DISKS ").to_string(),
+        message: (disk_message),
+    }
+}
 
 fn main() {
-    
-    
     //mem
     let mem = check_memory();
     let mem_label = match mem.status {
@@ -117,6 +143,15 @@ fn main() {
         Status::Fail => "FAIL",
     };
     println!("[{}] {}- {}", gpu_label, gpu.name, gpu.message);
+
+    //disks
+    let disk = check_disk();
+    let disk_label = match disk.status {
+        Status::Ok => "OK",
+        Status::Warn => "WARN",
+        Status::Fail => "FAIL",
+    };
+    println!("[{}] {}- {}", disk_label, disk.name, disk.message);
 }
 
 fn b_to_gb(kb: u64) -> f64 {
