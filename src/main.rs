@@ -1,6 +1,6 @@
 use std::thread::available_parallelism;
 
-use sysinfo::System;
+use sysinfo::{Gpu, Gpus, System};
 
 enum Status {
     Ok,
@@ -33,7 +33,7 @@ fn check_memory() -> Check {
         Status::Ok
     };
     let mem_message: String =
-        format!("{mem_used :.1}GiB / {mem_total :.1}GiB (used {mem_percent :.1}%)");
+        format!("{mem_used :.1}GiB / {mem_total :.1}GiB used ({mem_percent :.1}%)");
     Check {
         status: mem_status,
         name: ("MEMORY ").to_string(),
@@ -54,16 +54,43 @@ fn check_cpu() -> Check {
     let mut cpu_message: String = format!("load {cpu_one :.2} ({cpu_cores :.0} cores)");
 
     if cpu_one >= cpu_cores * 0.7 {
-        cpu_message.push_str(" - high 1m loads");
+        cpu_message.push_str(" - high 1m load");
     };
     Check {
         status: cpu_status,
-        name: ("CPU").to_string(),
+        name: ("CPU ").to_string(),
         message: (cpu_message),
     }
 }
 
+fn check_gpu() -> Check {
+    let (gpu_status, gpu_message) = match Gpus::new_with_refreshed_list() {
+        Err(_) => (Status::Fail, "gpu info not found".to_string()),
+        Ok(gpus) => match gpus.iter().next() {
+            None => (Status::Fail, "gpu info not found".to_string()),
+            Some(gpu) => (
+                Status::Ok,
+                format!(
+                    "{} {}",
+                    gpu.vendor().unwrap_or("Unknown"),
+                    gpu.model().unwrap_or("Unknown")
+                ),
+            ),
+        },
+    };
+
+    Check {
+        status: gpu_status,
+        name: ("GPU ").to_string(),
+        message: (gpu_message),
+    }
+}
+
+fn check_disk() -> Check {}
+
 fn main() {
+    
+    
     //mem
     let mem = check_memory();
     let mem_label = match mem.status {
@@ -81,6 +108,15 @@ fn main() {
         Status::Fail => "FAIL",
     };
     println!("[{}] {}- {}", cpu_label, cpu.name, cpu.message);
+
+    //gpu
+    let gpu = check_gpu();
+    let gpu_label = match gpu.status {
+        Status::Ok => "OK",
+        Status::Warn => "WARN",
+        Status::Fail => "FAIL",
+    };
+    println!("[{}] {}- {}", gpu_label, gpu.name, gpu.message);
 }
 
 fn b_to_gb(kb: u64) -> f64 {

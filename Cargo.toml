@@ -4,4 +4,4 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-sysinfo = "0.40.5"
+sysinfo = { version = "0.40.5", features = ["disk", "gpu"] }
