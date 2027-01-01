@@ -162,43 +162,6 @@ fn main() {
     println!("Exit code:{code :.0}");
     std::process::exit(code);
 }
-/*
-    //mem
-    let mem = check_memory();
-    let mem_label = match mem.status {
-        Status::Ok => "OK",
-        Status::Warn => "WARN",
-        Status::Fail => "FAIL",
-    };
-    println!("[{}] {}- {}", mem_label, mem.name, mem.message);
-
-    //cpu
-    let cpu = check_cpu();
-    let cpu_label = match cpu.status {
-        Status::Ok => "OK",
-        Status::Warn => "WARN",
-        Status::Fail => "FAIL",
-    };
-    println!("[{}] {}- {}", cpu_label, cpu.name, cpu.message);
-
-    //gpu
-    let gpu = check_gpu();
-    let gpu_label = match gpu.status {
-        Status::Ok => "OK",
-        Status::Warn => "WARN",
-        Status::Fail => "FAIL",
-    };
-    println!("[{}] {}- {}", gpu_label, gpu.name, gpu.message);
-
-    //disks
-    let disk = check_disk();
-    let disk_label = match disk.status {
-        Status::Ok => "OK",
-        Status::Warn => "WARN",
-        Status::Fail => "FAIL",
-    };
-    println!("[{}] {}- {}", disk_label, disk.name, disk.message);
-*/
 
 fn b_to_gb(kb: u64) -> f64 {
     let mut gb = kb as f64 / 1024.0;
