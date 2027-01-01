@@ -8,7 +8,7 @@
 ![GitHub Stars](https://img.shields.io/github/stars/phantom-ascii/triage?style=for-the-badge&color=00e5ff&labelColor=0d1117&logo=github&logoColor=00e5ff)
 ![GitHub Forks](https://img.shields.io/github/forks/phantom-ascii/triage?style=for-the-badge&color=00e5ff&labelColor=0d1117&logo=github&logoColor=00e5ff)
 ![Issues](https://img.shields.io/github/issues/phantom-ascii/triage?style=for-the-badge&color=00e5ff&labelColor=0d1117&logo=github&logoColor=00e5ff)
-![License](https://img.shields.io/github/license/phantom-ascii/triage?style=for-the-badge&color=00e5ff&labelColor=0d1117)
+![License: MIT](https://img.shields.io/badge/License-MIT-00e5ff?style=for-the-badge&labelColor=0d1117)
 ![Last Commit](https://img.shields.io/github/last-commit/phantom-ascii/triage?style=for-the-badge&color=00e5ff&labelColor=0d1117)
 ![Author](https://img.shields.io/badge/by-phantom--ascii-0d1117?style=for-the-badge&logo=github&logoColor=00e5ff)
 
