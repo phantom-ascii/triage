@@ -6,3 +6,6 @@ description = "A rust written CLI tool that shows you cpu, gpu, memory and disk 
 license = "MIT"
 repository = "https://github.com/phantom-ascii/triage"
 readme = "README.md"
+
+[dependencies]
+sysinfo = "0.40.5"
