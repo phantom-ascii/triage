@@ -1,5 +1,5 @@
 [package]
-name = "triage"
+name = "phantom-triage"
 version = "0.1.0"
 edition = "2021"
 description = "A rust written CLI tool that shows you cpu, gpu, memory and disk statistics in a nice simplistic format with exit codes and a summary"
@@ -9,3 +9,7 @@ readme = "README.md"
 
 [dependencies]
 sysinfo = "0.40.5"
+
+[[bin]]
+name = "triage"
+path = "src/main.rs"
