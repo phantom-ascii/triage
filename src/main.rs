@@ -1,3 +1,5 @@
+use std::thread::available_parallelism;
+
 use sysinfo::System;
 
 enum Status {
@@ -25,17 +27,39 @@ fn check_memory() -> Check {
     let mem_used: f64 = b_to_gb(mem_used_raw);
 
     let mem_percent: f64 = mem_used / mem_total * 100.0;
-    let status = if mem_percent >= 80.0 {
+    let mem_status = if mem_percent >= 80.0 {
         Status::Warn
     } else {
         Status::Ok
     };
-    let message: String =
+    let mem_message: String =
         format!("{mem_used :.1}GiB / {mem_total :.1}GiB (used {mem_percent :.1}%)");
     Check {
-        status,
+        status: mem_status,
         name: ("MEMORY ").to_string(),
-        message: (message),
+        message: (mem_message),
+    }
+}
+
+fn check_cpu() -> Check {
+    let cpu_load = System::load_average().expect("CPU Average not found!");
+    let cpu_one = cpu_load.one;
+    let cpu_cores = available_parallelism().expect("Cores not found").get() as f64;
+    let cpu_status = if cpu_one >= cpu_cores * 0.7 {
+        Status::Warn
+    } else {
+        Status::Ok
+    };
+
+    let mut cpu_message: String = format!("load {cpu_one :.2} ({cpu_cores :.0} cores)");
+
+    if cpu_one >= cpu_cores * 0.7 {
+        cpu_message.push_str(" - high 1m loads");
+    };
+    Check {
+        status: cpu_status,
+        name: ("CPU").to_string(),
+        message: (cpu_message),
     }
 }
 
@@ -49,7 +73,14 @@ fn main() {
     };
     println!("[{}] {}- {}", mem_label, mem.name, mem.message);
 
-    //cpu is next i want to show the core count and 1ms. so yeee
+    //cpu
+    let cpu = check_cpu();
+    let cpu_label = match cpu.status {
+        Status::Ok => "OK",
+        Status::Warn => "WARN",
+        Status::Fail => "FAIL",
+    };
+    println!("[{}] {}- {}", cpu_label, cpu.name, cpu.message);
 }
 
 fn b_to_gb(kb: u64) -> f64 {
